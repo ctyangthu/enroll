@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>東海大學新生註冊率進退步分析</title>
+<meta name="claude:search" content="東海大學 115 與 114 學年度各系所新生註冊率（含境外生）的互動式比較頁。含全國各大學的跨校比較與學院層級的彙總比較，分為東海總覽、各校比較、東海各院比較三個分頁，可依學院、學制、進步或退步篩選與排序，並以進步榜、退步榜標示變化最大的單位。版面為淺色報表風格，每個單位以兩年註冊率的啞鈴圖呈現。又稱招生註冊率儀表板、系所註冊率比較。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+/* 版面：單欄報表，摘要在前、明細在後；綠=進步、橘紅=退步，另以 ▲▼ 與左側色條表示 */
+:root{--bg:#f3f5f4;--panel:#fff;--ink:#15212b;--mute:#5d6b75;--line:#d8dee0;--up:#0b7a6b;--up-bg:#dcf0eb;--down:#bf3f0a;--down-bg:#fbe5d8;--flat:#7b8790;--accent:#2a3f8f;--f-d:"Noto Serif TC","Songti TC",serif;--f-b:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f161b;--panel:#18222a;--ink:#e8eef1;--mute:#9aa8b1;--line:#2c3943;--up:#4fd1bd;--up-bg:#113a32;--down:#ff9466;--down-bg:#4a2210;--flat:#8794a0;--accent:#a3b4ff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f161b;--panel:#18222a;--ink:#e8eef1;--mute:#9aa8b1;--line:#2c3943;--up:#4fd1bd;--up-bg:#113a32;--down:#ff9466;--down-bg:#4a2210;--flat:#8794a0;--accent:#a3b4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--f-b);font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--f-d);text-wrap:balance;margin:0}
+h2{font-size:20px;font-weight:600}
+.sub{color:var(--mute);font-size:13px;margin:4px 0 0}
+section{display:flex;flex-direction:column;gap:12px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.up{--c:var(--up);--cb:var(--up-bg)}.down{--c:var(--down);--cb:var(--down-bg)}.flat,.other{--c:var(--flat);--cb:var(--line)}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--cb);color:var(--c);font-weight:700;font-size:13px;white-space:nowrap}
+.pill{display:inline-block;padding:0 7px;border:1px solid var(--line);border-radius:4px;font-size:12px;color:var(--mute);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header h1{font-size:clamp(24px,5vw,34px);font-weight:900;line-height:1.25}
+header .yr{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.08em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi b{display:block;font:900 28px/1.2 var(--f-d)}
+</style>
+<header>
+  <div class="yr">115 學年度 對比 114 學年度</div>
+  <h1>東海大學新生註冊率進退步分析</h1>
+  <p class="sub">含境外生。資料來自教育部大專校院校務資訊公開平臺，統計基準日為每年 10 月 15 日。</p>
+</header>
+<style>
+nav.views{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;margin:-12px 0}
+nav.views a{padding:10px 14px;color:var(--mute);text-decoration:none;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent}
+nav.views a:hover{color:var(--ink)}
+nav.views a[aria-current]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+[hidden]{display:none!important}
+</style>
+<nav class="views" aria-label="頁面">
+  <a href="#overview">東海總覽</a>
+  <a href="#schools">各校比較</a>
+  <a href="#colleges">東海各院比較</a>
+</nav>
+<section aria-label="全校摘要" data-v="overview"><div class="kpis" id="kpis"></div></section>
+
+<style>
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.bar label{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center;cursor:pointer}
+.ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.rank{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:8px;padding:12px 14px}
+.rank h3{margin:0 0 6px;font:600 17px var(--f-d);color:var(--c)}
+.rank ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rank li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline}
+.rank .no{color:var(--mute);font-size:13px}
+.rank .v{font:900 20px var(--f-d);color:var(--c);white-space:nowrap}
+.rank .d{grid-column:2/4;font-size:12.5px;color:var(--mute)}
+.rank .m{grid-column:2/4;height:5px;border-radius:3px;background:var(--cb)}
+.rank .m i{display:block;height:100%;border-radius:3px;background:var(--c)}
+.rank .none{color:var(--mute);padding:8px 0}
+</style>
+<section data-v="overview">
+  <div><h2>進步與退步最多的單位</h2>
+  <p class="sub" id="rankNote"></p></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="排名依據">
+      <button type="button" id="mRate" data-m="rate">註冊率變化</button>
+      <button type="button" id="mPeople" data-m="people">本地生註冊人數變化</button>
+    </div>
+    <label><input type="checkbox" id="small"> 排除核定名額少於 5 人的班別</label>
+  </div>
+  <div class="ranks">
+    <div class="rank up"><h3>▲ 進步榜</h3><ol id="rankUp"></ol></div>
+    <div class="rank down"><h3>▼ 退步榜</h3><ol id="rankDown"></ol></div>
+  </div>
+</section>
+
+<style>
+.bell{position:relative;height:18px;margin:0 8px;min-width:90px}
+.bell::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:var(--line)}
+.bell i{position:absolute;top:9px}
+.bell .ln{height:4px;margin-top:-2px;background:var(--c);opacity:.55}
+.bell .o,.bell .n{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%}
+.bell .o{background:var(--panel);border:2px solid var(--flat)}
+.bell .n{background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.lv{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 14px}
+.lvr{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.lvr:first-child{border-top:0}
+.lvr .x{text-align:right;white-space:nowrap}
+.lvr .x small{color:var(--mute);margin-right:6px}
+.lvr.all{font-weight:700}
+@media (max-width:520px){.lvr{grid-template-columns:minmax(0,1fr) auto}.lvr .bell{grid-column:1/3;grid-row:2}}
+</style>
+<section data-v="overview">
+  <div><h2>各學制</h2><p class="sub">橫軸為註冊率 0% 到 100%。</p></div>
+  <div class="legend"><span><i style="border:2px solid var(--flat)"></i>114 學年度</span><span><i style="background:var(--up)"></i>115 進步</span><span><i style="background:var(--down)"></i>115 退步</span><span><i style="background:var(--flat)"></i>115 持平</span></div>
+  <div class="lv" id="levels"></div>
+</section>
+
+<style>
+#upos{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:10px 14px}
+#upos b{color:var(--accent)}
+#ulist{display:flex;flex-direction:column;gap:6px}
+.u.me{box-shadow:inset 0 0 0 2px var(--accent)}
+.u .rk{display:inline-block;min-width:2.2em;color:var(--mute);font-weight:400}
+#pubpriv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pp{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:8px;padding:10px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.pp:hover{border-color:var(--accent)}
+.pp[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+.pp .t{font-weight:700}
+.pp .r{font:900 26px/1.2 var(--f-d)}
+.pp small{color:var(--mute);font-size:12.5px}
+.pill.mine{border-color:var(--accent);color:var(--accent);font-weight:700}
+</style>
+<section id="v-schools" data-v="schools">
+  <div><h2>各大學比較</h2><p class="sub">全國 146 所大專校院的全校新生註冊率（含境外生），由各學制加總計算。進步與退步以 1 個百分點為界。名次依 115 註冊率在目前篩選範圍內排序。點選下方卡片可切換公立（國立與市立）、私立或全部；卡片數字是該組學校名額與註冊人數的加總，只計兩年都有資料的學校。</p></div>
+  <div id="pubpriv" role="group" aria-label="公立與私立"></div>
+  <div id="upos"></div>
+  <div class="filters">
+    <input type="search" id="uq" placeholder="搜尋校名" aria-label="搜尋校名">
+    <select id="uty" aria-label="學校類別"><option value="">全部類別</option><option value="一">一般大學</option><option value="技">技專校院</option><option value="宗">宗教研修學院</option></select>
+    <select id="usort" aria-label="排序">
+      <option value="r">115 註冊率由高到低</option>
+      <option value="up">進步最多在前</option>
+      <option value="down">退步最多在前</option>
+      <option value="reg">註冊人數增加最多在前</option>
+      <option value="e">境外新生增加最多在前</option>
+    </select>
+  </div>
+  <div class="bar"><label><input type="checkbox" id="peer"> 只看私立綜合大學同儕 15 校（本頁選定）</label></div>
+  <div id="ulist"></div>
+</section>
+
+<style>
+#colleges{display:flex;flex-direction:column;gap:6px}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);gap:1px;margin:2px 0 10px}
+.stack i{display:block}
+.go{margin-top:10px;border:1px solid var(--accent);color:var(--accent);background:none;border-radius:8px;padding:6px 12px;cursor:pointer}
+.go:hover{background:var(--accent);color:var(--bg)}
+</style>
+<section data-v="colleges">
+  <div><h2>東海各學院比較</h2><p class="sub">把各學院所屬班別的名額與註冊人數加總後計算註冊率。點開學院可看院內各學制，並可跳到該學院的系所明細。學院分組為本頁推定，原始資料沒有學院欄位。</p></div>
+  <div class="bar"><div class="seg" role="group" aria-label="學院排序">
+    <button type="button" data-k="d">依註冊率變化</button>
+    <button type="button" data-k="r">依 115 註冊率</button>
+    <button type="button" data-k="v">依 115 缺額</button>
+  </div></div>
+  <div id="colleges"></div>
+</section>
+
+<style>
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.filters input,.filters select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#list{display:flex;flex-direction:column;gap:6px}
+.u{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px}
+.u summary{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) 8.5em;gap:6px 12px;align-items:center;padding:9px 12px;cursor:pointer;list-style:none}
+.u summary::-webkit-details-marker{display:none}
+.u .nm{font-weight:500;overflow-wrap:anywhere}
+.u .nm small{display:block;color:var(--mute);font-weight:400;font-size:12.5px}
+.u .x{text-align:right;white-space:nowrap}
+.u .x b{font-size:16px;margin-right:6px}
+.u .more{padding:0 12px 12px;overflow-x:auto}
+.u table{border-collapse:collapse;width:100%;font-size:13px;min-width:320px}
+.u th,.u td{padding:4px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.u th:first-child,.u td:first-child{text-align:left}
+.u th{color:var(--mute);font-weight:500}
+.u .note{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.empty{color:var(--mute);padding:16px 0}
+@media (max-width:620px){.u summary{grid-template-columns:minmax(0,1fr) auto}.u summary .bell{grid-column:1/3;grid-row:2}}
+footer{color:var(--mute);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:4px}
+footer a{color:var(--accent)}
+</style>
+<section id="detail" data-v="overview">
+  <div><h2>全部系所明細</h2><p class="sub" id="count"></p></div>
+  <div class="tabs" role="group" aria-label="進退步篩選" id="tabs"></div>
+  <div class="filters">
+    <input type="search" id="q" placeholder="搜尋系所名稱" aria-label="搜尋系所名稱">
+    <select id="college" aria-label="學院"></select>
+    <select id="level" aria-label="學制"></select>
+    <select id="sort" aria-label="排序">
+      <option value="down">退步最多在前</option>
+      <option value="up">進步最多在前</option>
+      <option value="low">115 註冊率由低到高</option>
+      <option value="vac">115 缺額由多到少</option>
+      <option value="name">依學院與系所</option>
+    </select>
+  </div>
+  <div id="list"></div>
+</section>
+
+<footer>
+  <span>註冊率＝（總量內註冊人數＋境外新生）÷（核定名額−保留入學＋境外新生）×100%，超過 100% 者平臺以 100% 呈現。缺額＝核定名額−保留入學−總量內註冊人數。</span>
+  <span>進步：註冊率增加 2 個百分點以上。退步：減少 2 個百分點以上。其餘為持平。學院與院內學制的彙總數字變動較小，改以 1 個百分點為界。</span>
+  <span>來源：<a href="https://udb.moe.edu.tw/udata/StatDepartmentRegistrationRate">教育部大專校院校務資訊公開平臺 學12-1</a>，2026/12/29 讀取；各大學比較取自<a href="https://udb.moe.edu.tw/udata/StatSystemRegistrationRate">學12-2</a>，2026/12/30 讀取。中華大學與修平科技大學在平臺上沒有 115 學年度資料。</span>
+</footer>
+</main>
+
+<script>
+const D=[{"n":"歷史學系","lv":"學士班（日間）","co":"文學院","a5":58,"b5":0,"c5":56,"e5":0,"r5":96.55,"a4":58,"b4":0,"c4":57,"e4":1,"r4":98.31,"note":""},{"n":"歷史學系","lv":"碩士班（日間）","co":"文學院","a5":8,"b5":0,"c5":7,"e5":0,"r5":87.5,"a4":8,"b4":0,"c4":7,"e4":1,"r4":88.89,"note":""},{"n":"哲學系","lv":"學士班（日間）","co":"文學院","a5":52,"b5":0,"c5":51,"e5":0,"r5":98.08,"a4":52,"b4":0,"c4":51,"e4":1,"r4":98.11,"note":""},{"n":"哲學系","lv":"碩士班（日間）","co":"文學院","a5":8,"b5":0,"c5":7,"e5":1,"r5":88.89,"a4":8,"b4":0,"c4":1,"e4":1,"r4":22.22,"note":""},{"n":"哲學系","lv":"碩士在職專班","co":"文學院","a5":8,"b5":0,"c5":8,"e5":0,"r5":100,"a4":8,"b4":0,"c4":8,"e4":0,"r4":100,"note":""},{"n":"哲學系","lv":"博士班","co":"文學院","a5":3,"b5":0,"c5":3,"e5":1,"r5":100,"a4":4,"b4":0,"c4":4,"e4":0,"r4":100,"note":""},{"n":"外國語文學系","lv":"學士班（日間）","co":"文學院","a5":85,"b5":0,"c5":84,"e5":4,"r5":98.88,"a4":85,"b4":0,"c4":84,"e4":9,"r4":98.94,"note":""},{"n":"外國語文學系","lv":"碩士班（日間）","co":"文學院","a5":9,"b5":0,"c5":5,"e5":11,"r5":80,"a4":9,"b4":0,"c4":5,"e4":9,"r4":77.78,"note":""},{"n":"日本語言文化學系","lv":"學士班（日間）","co":"文學院","a5":100,"b5":0,"c5":100,"e5":4,"r5":100,"a4":100,"b4":0,"c4":100,"e4":0,"r4":100,"note":""},{"n":"日本語言文化學系","lv":"碩士班（日間）","co":"文學院","a5":9,"b5":0,"c5":2,"e5":3,"r5":41.67,"a4":9,"b4":0,"c4":5,"e4":0,"r4":55.56,"note":""},{"n":"中國文學系","lv":"學士班（日間）","co":"文學院","a5":101,"b5":0,"c5":100,"e5":1,"r5":99.02,"a4":101,"b4":1,"c4":95,"e4":1,"r4":95.05,"note":""},{"n":"中國文學系","lv":"碩士班（日間）","co":"文學院","a5":10,"b5":0,"c5":10,"e5":0,"r5":100,"a4":10,"b4":0,"c4":9,"e4":0,"r4":90,"note":""},{"n":"中國文學系","lv":"博士班","co":"文學院","a5":3,"b5":0,"c5":1,"e5":0,"r5":33.33,"a4":4,"b4":0,"c4":2,"e4":0,"r4":50,"note":""},{"n":"華語文教學國際碩士學位學程","lv":"碩士班（日間）","co":"文學院","a5":6,"b5":0,"c5":6,"e5":12,"r5":100,"a4":6,"b4":0,"c4":5,"e4":4,"r4":90,"note":""},{"n":"生命科學系","lv":"學士班（日間）","co":"理學院","a5":88,"b5":0,"c5":84,"e5":0,"r5":95.45,"a4":88,"b4":0,"c4":86,"e4":3,"r4":97.8,"note":""},{"n":"生命科學系","lv":"碩士班（日間）","co":"理學院","a5":13,"b5":0,"c5":11,"e5":0,"r5":84.62,"a4":13,"b4":0,"c4":9,"e4":0,"r4":69.23,"note":""},{"n":"生命科學系","lv":"博士班","co":"理學院","a5":3,"b5":0,"c5":0,"e5":0,"r5":0,"a4":3,"b4":0,"c4":3,"e4":0,"r4":100,"note":""},{"n":"生物多樣性國際研究生博士學位學程","lv":"博士班","co":"理學院","a5":0,"b5":0,"c5":0,"e5":1,"r5":100,"a4":null,"b4":null,"c4":null,"e4":null,"r4":null,"note":"115 才有資料，114 查無此列；無總量內名額，只有境外生"},{"n":"生醫暨材料科學國際博士學位學程","lv":"博士班","co":"理學院","a5":1,"b5":0,"c5":1,"e5":0,"r5":100,"a4":1,"b4":0,"c4":1,"e4":0,"r4":100,"note":""},{"n":"化學系","lv":"學士班（日間）","co":"理學院","a5":94,"b5":0,"c5":93,"e5":1,"r5":98.95,"a4":94,"b4":0,"c4":102,"e4":0,"r4":100,"note":"114 註冊人數超過名額，平臺以 100% 呈現"},{"n":"化學系","lv":"碩士班（日間）","co":"理學院","a5":13,"b5":0,"c5":7,"e5":0,"r5":53.85,"a4":19,"b4":0,"c4":5,"e4":0,"r4":26.32,"note":""},{"n":"化學系","lv":"博士班","co":"理學院","a5":2,"b5":0,"c5":3,"e5":0,"r5":100,"a4":1,"b4":0,"c4":0,"e4":0,"r4":0,"note":"115 註冊人數超過名額，平臺以 100% 呈現"},{"n":"應用物理學系","lv":"學士班（日間）","co":"理學院","a5":55,"b5":0,"c5":59,"e5":0,"r5":100,"a4":55,"b4":0,"c4":55,"e4":0,"r4":100,"note":"115 註冊人數超過名額，平臺以 100% 呈現"},{"n":"應用物理學系","lv":"碩士班（日間）","co":"理學院","a5":8,"b5":0,"c5":0,"e5":0,"r5":0,"a4":8,"b4":0,"c4":4,"e4":0,"r4":50,"note":""},{"n":"應用物理學系","lv":"博士班","co":"理學院","a5":1,"b5":0,"c5":1,"e5":0,"r5":100,"a4":1,"b4":0,"c4":0,"e4":0,"r4":0,"note":""},{"n":"智慧計算暨應用數學系","lv":"學士班（日間）","co":"理學院","a5":48,"b5":0,"c5":48,"e5":0,"r5":100,"a4":45,"b4":0,"c4":45,"e4":0,"r4":100,"note":""},{"n":"智慧計算暨應用數學系","lv":"碩士班（日間）","co":"理學院","a5":6,"b5":0,"c5":6,"e5":0,"r5":100,"a4":6,"b4":0,"c4":4,"e4":0,"r4":66.67,"note":""},{"n":"工業工程與經營資訊學系高階醫務工程與管理碩士在職專班","lv":"碩士在職專班","co":"工學院","a5":16,"b5":0,"c5":12,"e5":0,"r5":75,"a4":16,"b4":0,"c4":14,"e4":0,"r4":87.5,"note":""},{"n":"資訊工程學系","lv":"學士班（日間）","co":"工學院","a5":136,"b5":0,"c5":130,"e5":34,"r5":96.47,"a4":136,"b4":0,"c4":130,"e4":19,"r4":96.13,"note":""},{"n":"資訊工程學系","lv":"碩士班（日間）","co":"工學院","a5":25,"b5":0,"c5":25,"e5":0,"r5":100,"a4":25,"b4":0,"c4":24,"e4":1,"r4":96.15,"note":""},{"n":"資訊工程學系","lv":"碩士在職專班","co":"工學院","a5":null,"b5":null,"c5":null,"e5":null,"r5":null,"a4":6,"b4":0,"c4":4,"e4":0,"r4":66.67,"note":"114 才有資料，115 查無此列"},{"n":"數位創新碩士學位學程","lv":"碩士班（日間）","co":"工學院","a5":15,"b5":0,"c5":14,"e5":1,"r5":93.75,"a4":15,"b4":0,"c4":11,"e4":1,"r4":75,"note":""},{"n":"數位創新碩士學位學程秋季班數位創新與資訊科技產學碩士專班","lv":"碩士班（日間）","co":"工學院","a5":0,"b5":0,"c5":0,"e5":1,"r5":100,"a4":0,"b4":0,"c4":0,"e4":2,"r4":100,"note":"平臺名稱含學年度（114／115 秋季班），本表去掉年度後對照；無總量內名額，只有境外生"},{"n":"化學工程與材料工程學系","lv":"學士班（日間）","co":"工學院","a5":97,"b5":0,"c5":101,"e5":0,"r5":100,"a4":97,"b4":0,"c4":98,"e4":2,"r4":100,"note":"115、114 註冊人數超過名額，平臺以 100% 呈現"},{"n":"化學工程與材料工程學系","lv":"碩士班（日間）","co":"工學院","a5":26,"b5":0,"c5":20,"e5":2,"r5":78.57,"a4":26,"b4":0,"c4":23,"e4":0,"r4":88.46,"note":""},{"n":"化學工程與材料工程學系","lv":"博士班","co":"工學院","a5":1,"b5":0,"c5":1,"e5":2,"r5":100,"a4":1,"b4":0,"c4":1,"e4":0,"r4":100,"note":""},{"n":"化學工程與材料工程學系秋季班國際半導體碩士專班","lv":"碩士班（日間）","co":"工學院","a5":0,"b5":0,"c5":0,"e5":4,"r5":100,"a4":0,"b4":0,"c4":0,"e4":3,"r4":100,"note":"平臺名稱含學年度（114／115 秋季班），本表去掉年度後對照；無總量內名額，只有境外生"},{"n":"環境科學與工程學系","lv":"學士班（日間）","co":"工學院","a5":80,"b5":0,"c5":77,"e5":2,"r5":96.34,"a4":80,"b4":0,"c4":79,"e4":1,"r4":98.77,"note":""},{"n":"環境科學與工程學系","lv":"碩士班（日間）","co":"工學院","a5":18,"b5":0,"c5":11,"e5":0,"r5":61.11,"a4":18,"b4":0,"c4":14,"e4":0,"r4":77.78,"note":""},{"n":"環境科學與工程學系","lv":"博士班","co":"工學院","a5":1,"b5":0,"c5":0,"e5":0,"r5":0,"a4":1,"b4":0,"c4":1,"e4":1,"r4":100,"note":""},{"n":"電機工程學系","lv":"學士班（日間）","co":"工學院","a5":85,"b5":0,"c5":86,"e5":2,"r5":100,"a4":85,"b4":1,"c4":79,"e4":0,"r4":94.05,"note":"115 註冊人數超過名額，平臺以 100% 呈現"},{"n":"電機工程學系","lv":"碩士班（日間）","co":"工學院","a5":18,"b5":0,"c5":16,"e5":0,"r5":88.89,"a4":18,"b4":0,"c4":18,"e4":1,"r4":100,"note":""},{"n":"工學院工程管理碩士在職專班","lv":"碩士在職專班","co":"工學院","a5":12,"b5":0,"c5":9,"e5":0,"r5":75,"a4":10,"b4":0,"c4":4,"e4":0,"r4":40,"note":""},{"n":"半導體工程碩士學位學程","lv":"碩士班（日間）","co":"工學院","a5":15,"b5":0,"c5":15,"e5":0,"r5":100,"a4":null,"b4":null,"c4":null,"e4":null,"r4":null,"note":"115 才有資料，114 查無此列"},{"n":"工業工程與經營資訊學系","lv":"學士班（日間）","co":"工學院","a5":90,"b5":0,"c5":89,"e5":0,"r5":98.89,"a4":96,"b4":0,"c4":94,"e4":0,"r4":97.92,"note":""},{"n":"工業工程與經營資訊學系","lv":"碩士班（日間）","co":"工學院","a5":28,"b5":1,"c5":18,"e5":5,"r5":71.88,"a4":28,"b4":0,"c4":19,"e4":0,"r4":67.86,"note":""},{"n":"工業工程與經營資訊學系","lv":"博士班","co":"工學院","a5":5,"b5":0,"c5":5,"e5":1,"r5":100,"a4":5,"b4":0,"c4":4,"e4":2,"r4":85.71,"note":""},{"n":"會計學系","lv":"學士班（日間）","co":"管理學院","a5":110,"b5":1,"c5":108,"e5":0,"r5":99.08,"a4":110,"b4":0,"c4":110,"e4":0,"r4":100,"note":""},{"n":"會計學系","lv":"碩士班（日間）","co":"管理學院","a5":15,"b5":0,"c5":15,"e5":0,"r5":100,"a4":15,"b4":0,"c4":15,"e4":0,"r4":100,"note":""},{"n":"財務金融學系","lv":"學士班（日間）","co":"管理學院","a5":120,"b5":0,"c5":119,"e5":14,"r5":99.25,"a4":120,"b4":0,"c4":119,"e4":5,"r4":99.2,"note":""},{"n":"財務金融學系","lv":"碩士班（日間）","co":"管理學院","a5":20,"b5":0,"c5":20,"e5":0,"r5":100,"a4":20,"b4":0,"c4":20,"e4":0,"r4":100,"note":""},{"n":"企業管理學系","lv":"學士班（日間）","co":"管理學院","a5":150,"b5":0,"c5":149,"e5":17,"r5":99.4,"a4":150,"b4":0,"c4":149,"e4":12,"r4":99.38,"note":""},{"n":"企業管理學系","lv":"碩士班（日間）","co":"管理學院","a5":26,"b5":0,"c5":25,"e5":3,"r5":96.55,"a4":26,"b4":0,"c4":26,"e4":2,"r4":100,"note":""},{"n":"高階經營管理碩士在職專班","lv":"碩士在職專班","co":"管理學院","a5":160,"b5":0,"c5":138,"e5":0,"r5":86.25,"a4":154,"b4":0,"c4":154,"e4":0,"r4":100,"note":""},{"n":"國際企業管理碩士學位學程","lv":"碩士班（日間）","co":"管理學院","a5":10,"b5":0,"c5":8,"e5":20,"r5":93.33,"a4":10,"b4":0,"c4":8,"e4":32,"r4":95.24,"note":""},{"n":"國際經營與貿易學系","lv":"學士班（日間）","co":"管理學院","a5":106,"b5":0,"c5":105,"e5":24,"r5":99.23,"a4":106,"b4":0,"c4":102,"e4":18,"r4":96.77,"note":""},{"n":"國際經營與貿易學系","lv":"碩士班（日間）","co":"管理學院","a5":15,"b5":0,"c5":15,"e5":0,"r5":100,"a4":15,"b4":0,"c4":15,"e4":1,"r4":100,"note":""},{"n":"統計學系","lv":"學士班（日間）","co":"管理學院","a5":104,"b5":0,"c5":101,"e5":1,"r5":97.14,"a4":104,"b4":1,"c4":101,"e4":0,"r4":98.06,"note":""},{"n":"統計學系","lv":"碩士班（日間）","co":"管理學院","a5":12,"b5":0,"c5":10,"e5":0,"r5":83.33,"a4":12,"b4":0,"c4":12,"e4":0,"r4":100,"note":""},{"n":"統計學系","lv":"博士班","co":"管理學院","a5":1,"b5":0,"c5":0,"e5":0,"r5":0,"a4":1,"b4":0,"c4":0,"e4":0,"r4":0,"note":""},{"n":"資訊管理學系","lv":"學士班（日間）","co":"管理學院","a5":60,"b5":0,"c5":59,"e5":2,"r5":98.39,"a4":60,"b4":0,"c4":59,"e4":6,"r4":98.48,"note":""},{"n":"資訊管理學系","lv":"碩士班（日間）","co":"管理學院","a5":18,"b5":0,"c5":17,"e5":0,"r5":94.44,"a4":18,"b4":0,"c4":20,"e4":0,"r4":100,"note":"114 註冊人數超過名額，平臺以 100% 呈現"},{"n":"教育研究所","lv":"碩士班（日間）","co":"社會科學院","a5":13,"b5":0,"c5":13,"e5":0,"r5":100,"a4":13,"b4":0,"c4":11,"e4":0,"r4":84.62,"note":""},{"n":"教育研究所","lv":"碩士在職專班","co":"社會科學院","a5":30,"b5":0,"c5":30,"e5":0,"r5":100,"a4":26,"b4":0,"c4":26,"e4":0,"r4":100,"note":""},{"n":"經濟學系","lv":"學士班（日間）","co":"社會科學院","a5":120,"b5":0,"c5":118,"e5":0,"r5":98.33,"a4":120,"b4":0,"c4":119,"e4":1,"r4":99.17,"note":""},{"n":"經濟學系","lv":"碩士班（日間）","co":"社會科學院","a5":12,"b5":0,"c5":7,"e5":0,"r5":58.33,"a4":12,"b4":0,"c4":8,"e4":0,"r4":66.67,"note":""},{"n":"政治學系","lv":"學士班（日間）","co":"社會科學院","a5":84,"b5":1,"c5":83,"e5":1,"r5":100,"a4":84,"b4":0,"c4":83,"e4":4,"r4":98.86,"note":""},{"n":"政治學系","lv":"碩士班（日間）","co":"社會科學院","a5":13,"b5":0,"c5":5,"e5":0,"r5":38.46,"a4":13,"b4":0,"c4":10,"e4":0,"r4":76.92,"note":""},{"n":"政治學系","lv":"博士班","co":"社會科學院","a5":4,"b5":0,"c5":4,"e5":1,"r5":100,"a4":5,"b4":0,"c4":3,"e4":0,"r4":60,"note":""},{"n":"社會學系","lv":"學士班（日間）","co":"社會科學院","a5":90,"b5":0,"c5":89,"e5":1,"r5":98.9,"a4":90,"b4":0,"c4":88,"e4":2,"r4":97.83,"note":""},{"n":"社會學系","lv":"碩士班（日間）","co":"社會科學院","a5":10,"b5":0,"c5":7,"e5":0,"r5":70,"a4":10,"b4":0,"c4":10,"e4":0,"r4":100,"note":""},{"n":"社會學系","lv":"博士班","co":"社會科學院","a5":4,"b5":0,"c5":4,"e5":0,"r5":100,"a4":4,"b4":0,"c4":4,"e4":0,"r4":100,"note":""},{"n":"行政管理暨政策學系","lv":"學士班（日間）","co":"社會科學院","a5":80,"b5":0,"c5":80,"e5":0,"r5":100,"a4":80,"b4":0,"c4":79,"e4":0,"r4":98.75,"note":""},{"n":"行政管理暨政策學系","lv":"碩士班（日間）","co":"社會科學院","a5":9,"b5":0,"c5":3,"e5":0,"r5":33.33,"a4":9,"b4":0,"c4":7,"e4":0,"r4":77.78,"note":""},{"n":"公共事務碩士專班","lv":"碩士在職專班","co":"社會科學院","a5":21,"b5":0,"c5":15,"e5":0,"r5":71.43,"a4":21,"b4":0,"c4":15,"e4":0,"r4":71.43,"note":""},{"n":"社會工作學系","lv":"學士班（日間）","co":"社會科學院","a5":120,"b5":0,"c5":116,"e5":1,"r5":96.69,"a4":120,"b4":0,"c4":117,"e4":0,"r4":97.5,"note":""},{"n":"社會工作學系","lv":"碩士班（日間）","co":"社會科學院","a5":18,"b5":0,"c5":18,"e5":0,"r5":100,"a4":18,"b4":1,"c4":17,"e4":1,"r4":100,"note":""},{"n":"社會工作學系","lv":"博士班","co":"社會科學院","a5":5,"b5":0,"c5":5,"e5":1,"r5":100,"a4":4,"b4":0,"c4":4,"e4":0,"r4":100,"note":""},{"n":"食品科學系","lv":"學士班（日間）","co":"農學院","a5":91,"b5":0,"c5":91,"e5":5,"r5":100,"a4":91,"b4":0,"c4":90,"e4":7,"r4":98.98,"note":""},{"n":"食品科學系","lv":"碩士班（日間）","co":"農學院","a5":20,"b5":0,"c5":11,"e5":1,"r5":57.14,"a4":20,"b4":0,"c4":15,"e4":0,"r4":75,"note":""},{"n":"畜產與生物科技學系","lv":"學士班（日間）","co":"農學院","a5":100,"b5":0,"c5":99,"e5":3,"r5":99.03,"a4":100,"b4":0,"c4":97,"e4":2,"r4":97.06,"note":""},{"n":"畜產與生物科技學系","lv":"碩士班（日間）","co":"農學院","a5":10,"b5":0,"c5":5,"e5":0,"r5":50,"a4":10,"b4":0,"c4":6,"e4":0,"r4":60,"note":""},{"n":"畜產與生物科技學系","lv":"博士班","co":"農學院","a5":2,"b5":0,"c5":0,"e5":0,"r5":0,"a4":1,"b4":0,"c4":0,"e4":0,"r4":0,"note":""},{"n":"高齡健康與運動科學研究所","lv":"碩士班（日間）","co":"農學院","a5":15,"b5":0,"c5":13,"e5":0,"r5":86.67,"a4":15,"b4":0,"c4":14,"e4":0,"r4":93.33,"note":""},{"n":"高齡健康與運動科學學士學位學程","lv":"學士班（日間）","co":"農學院","a5":40,"b5":0,"c5":39,"e5":0,"r5":97.5,"a4":40,"b4":0,"c4":39,"e4":0,"r4":97.5,"note":""},{"n":"餐旅管理學系","lv":"學士班（日間）","co":"農學院","a5":55,"b5":0,"c5":53,"e5":7,"r5":96.77,"a4":55,"b4":0,"c4":55,"e4":7,"r4":100,"note":""},{"n":"餐旅管理學系","lv":"碩士班（日間）","co":"農學院","a5":10,"b5":0,"c5":5,"e5":1,"r5":54.55,"a4":10,"b4":0,"c4":5,"e4":1,"r4":54.55,"note":""},{"n":"餐旅管理學系","lv":"碩士在職專班","co":"農學院","a5":16,"b5":0,"c5":6,"e5":0,"r5":37.5,"a4":16,"b4":0,"c4":14,"e4":0,"r4":87.5,"note":""},{"n":"工業設計學系","lv":"學士班（日間）","co":"創意設計暨藝術學院","a5":42,"b5":0,"c5":42,"e5":1,"r5":100,"a4":39,"b4":0,"c4":37,"e4":0,"r4":94.87,"note":""},{"n":"工業設計學系","lv":"碩士班（日間）","co":"創意設計暨藝術學院","a5":10,"b5":0,"c5":6,"e5":0,"r5":60,"a4":10,"b4":0,"c4":7,"e4":0,"r4":70,"note":""},{"n":"工業設計學系","lv":"碩士在職專班","co":"創意設計暨藝術學院","a5":null,"b5":null,"c5":null,"e5":null,"r5":null,"a4":6,"b4":0,"c4":1,"e4":0,"r4":16.67,"note":"114 才有資料，115 查無此列"},{"n":"美術學系","lv":"學士班（日間）","co":"創意設計暨藝術學院","a5":40,"b5":0,"c5":40,"e5":4,"r5":100,"a4":40,"b4":0,"c4":40,"e4":1,"r4":100,"note":""},{"n":"美術學系","lv":"學士班（進修）","co":"創意設計暨藝術學院","a5":28,"b5":0,"c5":25,"e5":0,"r5":89.29,"a4":28,"b4":0,"c4":14,"e4":0,"r4":50,"note":""},{"n":"美術學系","lv":"碩士班（日間）","co":"創意設計暨藝術學院","a5":17,"b5":0,"c5":17,"e5":1,"r5":100,"a4":17,"b4":0,"c4":17,"e4":0,"r4":100,"note":""},{"n":"美術學系","lv":"碩士在職專班","co":"創意設計暨藝術學院","a5":22,"b5":0,"c5":16,"e5":0,"r5":72.73,"a4":22,"b4":0,"c4":22,"e4":0,"r4":100,"note":""},{"n":"音樂學系","lv":"學士班（日間）","co":"創意設計暨藝術學院","a5":32,"b5":0,"c5":30,"e5":6,"r5":94.74,"a4":32,"b4":0,"c4":32,"e4":9,"r4":100,"note":""},{"n":"音樂學系","lv":"碩士班（日間）","co":"創意設計暨藝術學院","a5":27,"b5":0,"c5":25,"e5":4,"r5":93.55,"a4":24,"b4":0,"c4":24,"e4":1,"r4":100,"note":""},{"n":"建築學系","lv":"學士班（日間）","co":"創意設計暨藝術學院","a5":47,"b5":0,"c5":46,"e5":2,"r5":97.96,"a4":47,"b4":1,"c4":44,"e4":1,"r4":95.74,"note":""},{"n":"建築學系","lv":"碩士班（日間）","co":"創意設計暨藝術學院","a5":21,"b5":0,"c5":15,"e5":0,"r5":71.43,"a4":23,"b4":0,"c4":16,"e4":3,"r4":73.08,"note":""},{"n":"景觀學系","lv":"學士班（日間）","co":"創意設計暨藝術學院","a5":55,"b5":0,"c5":55,"e5":1,"r5":100,"a4":55,"b4":0,"c4":54,"e4":0,"r4":98.18,"note":""},{"n":"景觀學系","lv":"碩士班（日間）","co":"創意設計暨藝術學院","a5":12,"b5":0,"c5":1,"e5":0,"r5":8.33,"a4":12,"b4":0,"c4":10,"e4":0,"r4":83.33,"note":""},{"n":"景觀學系","lv":"碩士在職專班","co":"創意設計暨藝術學院","a5":12,"b5":0,"c5":8,"e5":0,"r5":66.67,"a4":12,"b4":0,"c4":10,"e4":0,"r4":83.33,"note":""},{"n":"表演藝術與創作碩士學位學程","lv":"碩士班（日間）","co":"創意設計暨藝術學院","a5":null,"b5":null,"c5":null,"e5":null,"r5":null,"a4":10,"b4":0,"c4":3,"e4":0,"r4":30,"note":"114 才有資料，115 查無此列"},{"n":"法律學系","lv":"學士班（日間）","co":"法律學院","a5":120,"b5":0,"c5":119,"e5":0,"r5":99.17,"a4":120,"b4":0,"c4":113,"e4":0,"r4":94.17,"note":""},{"n":"法律學系","lv":"碩士班（日間）","co":"法律學院","a5":32,"b5":0,"c5":27,"e5":1,"r5":84.85,"a4":32,"b4":0,"c4":31,"e4":0,"r4":96.88,"note":""},{"n":"法律學系","lv":"碩士在職專班","co":"法律學院","a5":30,"b5":0,"c5":29,"e5":0,"r5":96.67,"a4":30,"b4":0,"c4":23,"e4":0,"r4":76.67,"note":""},{"n":"法律學系","lv":"博士班","co":"法律學院","a5":4,"b5":0,"c5":4,"e5":0,"r5":100,"a4":4,"b4":0,"c4":2,"e4":0,"r4":50,"note":""},{"n":"國際學院國際經營管理學位學程","lv":"學士班（日間）","co":"國際學院","a5":47,"b5":0,"c5":46,"e5":58,"r5":99.05,"a4":50,"b4":1,"c4":47,"e4":19,"r4":97.06,"note":""},{"n":"永續科學與管理學士學位學程","lv":"學士班（日間）","co":"國際學院","a5":24,"b5":0,"c5":22,"e5":11,"r5":94.29,"a4":21,"b4":0,"c4":21,"e4":4,"r4":100,"note":""},{"n":"國際學院不分系英語學士班","lv":"學士班（日間）","co":"國際學院","a5":0,"b5":0,"c5":0,"e5":28,"r5":100,"a4":0,"b4":0,"c4":0,"e4":43,"r4":100,"note":"無總量內名額，只有境外生"}];
+const LV=['學士班（日間）','學士班（進修）','碩士班（日間）','碩士在職專班','博士班'];
+const SH={'學士班（日間）':'學士','學士班（進修）':'進修學士','碩士班（日間）':'碩士','碩士在職專班':'碩專','博士班':'博士'};
+const CO=[...new Set(D.map(u=>u.co))];
+const $=id=>document.getElementById(id);
+const f=x=>(+x.toFixed(2)).toString();
+const sg=x=>(x>0?'+':x<0?'−':'')+f(Math.abs(x));
+const arrow=c=>c==='up'?'▲ ':c==='down'?'▼ ':'';
+const cls=d=>d>=2?'up':d<=-2?'down':'flat';
+
+D.forEach(u=>{
+  u.has5=u.a5!=null;u.has4=u.a4!=null;
+  u.v5=u.has5?u.a5-u.b5-u.c5:null;u.v4=u.has4?u.a4-u.b4-u.c4:null;
+  if(!u.has4){u.st='other';u.tag='115 新設'}
+  else if(!u.has5){u.st='other';u.tag='115 無資料'}
+  else if(u.a5===0&&u.a4===0){u.st='other';u.tag='僅境外生'}
+  else{u.d=u.r5-u.r4;u.st=cls(u.d);u.dc=u.c5-u.c4;u.cmp=true}
+  u.small=Math.max(u.a5||0,u.a4||0)<5;
+});
+
+let S={q:'',college:'',level:'',status:'',sort:'down',metric:'rate',small:true,coSort:'d',uq:'',upub:'',uty:'一',usort:'r',peer:false};
+
+function bell(r4,r5,c){
+  let h='<div class="bell '+c+'" aria-hidden="true">';
+  if(r4!=null&&r5!=null)h+='<i class="ln" style="left:'+Math.min(r4,r5)+'%;width:'+Math.abs(r5-r4)+'%"></i>';
+  if(r4!=null)h+='<i class="o" style="left:'+r4+'%"></i>';
+  if(r5!=null)h+='<i class="n" style="left:'+r5+'%"></i>';
+  return h+'</div>';
+}
+function sum(rows,y){
+  const t={a:0,b:0,c:0,e:0};
+  rows.forEach(u=>{if(u['a'+y]!=null)['a','b','c','e'].forEach(k=>t[k]+=u[k+y])});
+  t.r=Math.min(100,(t.c+t.e)/(t.a-t.b+t.e)*100);t.v=t.a-t.b-t.c;return t;
+}
+
+function kpis(){
+  const n=sum(D,5),o=sum(D,4),cmp=D.filter(u=>u.cmp);
+  const up=cmp.filter(u=>u.st==='up').length,dn=cmp.filter(u=>u.st==='down').length;
+  const t=(lab,val,d,unit,good)=>'<div class="kpi"><span>'+lab+'</span><b>'+val+'</b>'+(d==null?'':'<span class="chip '+good+'">'+arrow(good)+sg(d)+unit+'</span>')+'</div>';
+  const g=d=>d>0?'up':d<0?'down':'flat';
+  $('kpis').innerHTML=
+    t('全校註冊率',f(n.r)+'%',n.r-o.r,' 百分點',g(n.r-o.r))+
+    t('註冊總人數',(n.c+n.e).toLocaleString(),n.c+n.e-o.c-o.e,' 人',g(n.c+n.e-o.c-o.e))+
+    t('本地生註冊',n.c.toLocaleString(),n.c-o.c,' 人',g(n.c-o.c))+
+    t('境外新生',n.e.toLocaleString(),n.e-o.e,' 人',g(n.e-o.e))+
+    '<div class="kpi"><span>進步單位</span><b style="color:var(--up)">▲ '+up+'</b><span>共 '+cmp.length+' 個可比班別</span></div>'+
+    '<div class="kpi"><span>退步單位</span><b style="color:var(--down)">▼ '+dn+'</b><span>持平 '+(cmp.length-up-dn)+' 個</span></div>';
+}
+
+function levels(){
+  const rows=LV.map(l=>[l.replace('（日間）','').replace('學士班（進修）','進修學士班'),D.filter(u=>u.lv===l)]);
+  rows.push(['全校',D]);
+  $('levels').innerHTML=rows.map(([nm,r],i)=>{
+    const n=sum(r,5),o=sum(r,4),d=n.r-o.r,c=cls(d);
+    return '<div class="lvr'+(i===5?' all':'')+'"><span>'+nm+'</span>'+bell(o.r,n.r,c)+
+      '<span class="x"><small>'+f(o.r)+'% →</small>'+f(n.r)+'% <span class="chip '+c+'">'+arrow(c)+sg(d)+'</span></span></div>';
+  }).join('');
+}
+
+function ranks(){
+  const people=S.metric==='people';
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.metric));
+  $('small').checked=S.small;
+  let c=D.filter(u=>u.cmp&&(!S.small||!u.small));
+  const key=u=>people?u.dc:u.d;
+  const item=(u,i,max,k)=>'<li><span class="no">'+(i+1)+'</span><span><b>'+u.n+'</b> <span class="pill">'+SH[u.lv]+'</span></span>'+
+    '<span class="v">'+arrow(k)+sg(key(u))+(people?' 人':'')+'</span>'+
+    '<span class="d">註冊率 '+f(u.r4)+'% → '+f(u.r5)+'%　本地生 '+u.c4+'/'+u.a4+' → '+u.c5+'/'+u.a5+' 人</span>'+
+    '<span class="m"><i style="width:'+Math.abs(key(u))/max*100+'%"></i></span></li>';
+  const list=(k)=>{
+    const r=c.filter(u=>k==='up'?key(u)>0:key(u)<0).sort((a,b)=>k==='up'?key(b)-key(a):key(a)-key(b)).slice(0,8);
+    if(!r.length)return '<li class="none">沒有符合的單位</li>';
+    const max=Math.abs(key(r[0]));
+    return r.map((u,i)=>item(u,i,max,k)).join('');
+  };
+  $('rankUp').innerHTML=list('up');$('rankDown').innerHTML=list('down');
+  $('rankNote').textContent=people?'依總量內（本地生）註冊人數的增減排序，各取前 8 名。':'依註冊率增減的百分點排序，各取前 8 名。名額很少的班別差 1 人就會大幅波動。';
+}
+
+const cls1=d=>d>=1?'up':d<=-1?'down':'flat';
+const pct=x=>isFinite(x)?f(x)+'%':'—';
+function colleges(){
+  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.coSort));
+  const rows=CO.map(co=>{
+    const r=D.filter(u=>u.co===co),cmp=r.filter(u=>u.cmp),k=s=>cmp.filter(u=>u.st===s).length;
+    const n=sum(r,5),o=sum(r,4);
+    return {co,r,n,o,d:n.r-o.r,up:k('up'),fl:k('flat'),dn:k('down')};
+  });
+  rows.sort(S.coSort==='r'?(a,b)=>a.n.r-b.n.r:S.coSort==='v'?(a,b)=>b.n.v-a.n.v:(a,b)=>b.d-a.d);
+  $('colleges').innerHTML=rows.map(x=>{
+    const c=cls1(x.d),n=x.n,o=x.o,reg=n.c+n.e,dreg=reg-o.c-o.e;
+    const lv=LV.map(l=>{
+      const r=x.r.filter(u=>u.lv===l);if(!r.length)return '';
+      const a=sum(r,5),b=sum(r,4),ok=isFinite(a.r)&&isFinite(b.r),d=a.r-b.r,k=ok?cls1(d):'other';
+      return '<tr><td>'+SH[l]+'</td><td>'+pct(a.r)+'</td><td>'+pct(b.r)+'</td><td>'+(ok?'<span class="chip '+k+'">'+arrow(k)+sg(d)+'</span>':'—')+
+        '</td><td>'+a.c+' ('+sg(a.c-b.c)+')</td><td>'+a.e+' ('+sg(a.e-b.e)+')</td><td>'+a.v+' ('+sg(a.v-b.v)+')</td></tr>';
+    }).join('');
+    return '<details class="u '+c+'"><summary><span class="nm">'+x.co+'<small>註冊 '+reg+' 人（'+sg(dreg)+'）　缺額 '+n.v+'（'+sg(n.v-o.v)+'）　班別 ▲'+x.up+' ▼'+x.dn+'</small></span>'+
+      bell(o.r,n.r,c)+'<span class="x"><b>'+f(n.r)+'%</b><span class="chip '+c+'">'+arrow(c)+sg(x.d)+'</span></span></summary>'+
+      '<div class="more"><span class="stack" title="進步 '+x.up+'、持平 '+x.fl+'、退步 '+x.dn+'"><i style="flex:'+x.up+';background:var(--up)"></i><i style="flex:'+x.fl+';background:var(--flat)"></i><i style="flex:'+x.dn+';background:var(--down)"></i></span>'+
+      '<table><thead><tr><th>學制</th><th>115 註冊率</th><th>114 註冊率</th><th>增減</th><th>本地生註冊（增減）</th><th>境外新生（增減）</th><th>缺額（增減）</th></tr></thead><tbody>'+lv+'</tbody></table>'+
+      '<p class="note">院內可比班別：進步 '+x.up+'、持平 '+x.fl+'、退步 '+x.dn+'。</p>'+
+      '<button type="button" class="go" data-co="'+x.co+'">看'+x.co+'的系所明細</button></div></details>';
+  }).join('');
+}
+
+const U=[{"n":"國立政治大學","p":"P","t":"一","q5":[4168,4,4071,420],"q4":[4188,4,4068,361],"lv":"98.6>98.2,97.8>97.9,97.7>96.8,92.5>85.5"},{"n":"國立清華大學","p":"P","t":"一","q5":[4745,32,4774,609],"q4":[4717,34,4732,560],"lv":"99>98.1,100>100,98.6>100,90.3>91.4"},{"n":"國立臺灣大學","p":"P","t":"一","q5":[8831,12,8785,940],"q4":[8787,18,8703,910],"lv":"98.8>98,100>100,94.9>97.6,84.1>83"},{"n":"國立臺灣師範大學","p":"P","t":"一","q5":[4216,51,4008,587],"q4":[4229,48,4002,593],"lv":"98.6>99.1,96.4>96.2,90.6>87.7,100>100"},{"n":"國立成功大學","p":"P","t":"一","q5":[6475,19,6505,588],"q4":[6475,23,6510,487],"lv":"98.6>97.9,100>100,98>97.3,86.6>89"},{"n":"國立中興大學","p":"P","t":"一","q5":[4529,0,4468,262],"q4":[4529,0,4482,212],"lv":"97.6>97.3,100>100,99.8>100,95.7>98.7"},{"n":"國立陽明交通大學","p":"P","t":"一","q5":[5665,6,5850,488],"q4":[5651,8,5796,405],"lv":"99.1>99.1,100>100,100>99.5,90.6>89.5"},{"n":"國立中央大學","p":"P","t":"一","q5":[3792,5,3817,204],"q4":[3792,4,3828,149],"lv":"99.7>98.9,100>100,96.7>98.6,86.6>82"},{"n":"國立中山大學","p":"P","t":"一","q5":[3341,15,3158,227],"q4":[3296,12,3166,192],"lv":"98.4>96.2,98.9>100,78.1>82.4,80.2>87.2"},{"n":"國立臺灣海洋大學","p":"P","t":"一","q5":[2623,0,2305,163],"q4":[2623,0,2336,130],"lv":"98.1>96,85.5>86.8,66.8>79.8,82.4>95.7"},{"n":"國立中正大學","p":"P","t":"一","q5":[3435,3,3246,144],"q4":[3404,1,3225,123],"lv":"98.1>97.2,91.5>93.9,93.7>91.8,87.7>88"},{"n":"國立高雄師範大學","p":"P","t":"一","q5":[1907,0,1795,39],"q4":[1975,0,1859,35],"lv":"99.2>97.7,93.7>94,84.8>88,100>100"},{"n":"國立彰化師範大學","p":"P","t":"一","q5":[2424,0,2357,105],"q4":[2414,1,2345,102],"lv":"99.3>98.9,97.6>98.6,91.8>90.4,100>100"},{"n":"國立臺北大學","p":"P","t":"一","q5":[2633,0,2444,208],"q4":[2633,0,2433,171],"lv":"98.6>98.5,100>97.7,98.9>94.4,93>83.3"},{"n":"國立嘉義大學","p":"P","t":"一","q5":[3195,19,2877,69],"q4":[3365,19,2905,54],"lv":"95.9>95.2,72.2>74.5,92>94.8,100>100"},{"n":"國立高雄大學","p":"P","t":"一","q5":[1576,2,1508,38],"q4":[1576,1,1493,52],"lv":"97.8>96.8,98.2>97.1,82.6>91,71.4>85.7"},{"n":"國立東華大學","p":"P","t":"一","q5":[2569,15,2273,233],"q4":[2560,19,2234,219],"lv":"94.3>93.6,77.3>75.3,86.8>85.4,93.7>96.3"},{"n":"國立暨南國際大學","p":"P","t":"一","q5":[1635,2,1535,219],"q4":[1568,1,1449,112],"lv":"97.9>98.5,92.9>85.3,78.6>74.2,92.2>98.4"},{"n":"國立臺灣科技大學","p":"P","t":"技","q5":[3276,4,3403,340],"q4":[2941,4,3092,358],"lv":"99.6>100,100>100,98.5>99.7,91.2>88.8"},{"n":"國立雲林科技大學","p":"P","t":"技","q5":[2906,0,2763,126],"q4":[2783,0,2643,121],"lv":"100>100,99.3>97.8,80.9>79.8,85.3>84.4"},{"n":"國立屏東科技大學","p":"P","t":"技","q5":[2665,2,2265,105],"q4":[2553,3,2173,115],"lv":"94.5>94.6,75>80.3,83.9>55.9,95.9>90.9"},{"n":"國立臺北科技大學","p":"P","t":"技","q5":[3367,5,3461,321],"q4":[3151,0,3121,322],"lv":"99.9>100,100>100,95.3>91.3,80.8>80.7"},{"n":"國立臺北藝術大學","p":"P","t":"一","q5":[753,3,710,41],"q4":[746,2,708,40],"lv":"92.6>94.1,98.3>98,92.6>95,100>86.4"},{"n":"國立臺灣藝術大學","p":"P","t":"一","q5":[1308,1,1213,41],"q4":[1363,4,1269,55],"lv":"97.6>98.3,96>97.8,83.6>88.8,100>100"},{"n":"國立臺東大學","p":"P","t":"一","q5":[1494,22,1228,7],"q4":[1499,20,1277,7],"lv":"91.7>92.9,76.9>79.3,83>82.6,100>100"},{"n":"國立宜蘭大學","p":"P","t":"一","q5":[1451,2,1382,33],"q4":[1456,4,1416,13],"lv":"98.3>98.1,94.1>97.9,100>100,100>100"},{"n":"國立聯合大學","p":"P","t":"一","q5":[2008,0,1859,18],"q4":[2053,0,1881,12],"lv":"95.6>95.9,90.9>95.1,96>93.3,100>100"},{"n":"國立虎尾科技大學","p":"P","t":"技","q5":[3370,1,2912,49],"q4":[3238,0,2995,54],"lv":"100>100,100>100,84.9>100,96>88.5"},{"n":"國立臺南藝術大學","p":"P","t":"一","q5":[413,1,344,6],"q4":[415,0,383,11],"lv":"88.6>94.6,83.6>90.7,25>80,95>100"},{"n":"國立臺南大學","p":"P","t":"一","q5":[1685,0,1534,36],"q4":[1685,0,1557,25],"lv":"98.2>97.9,85.1>84.7,78.9>88,100>100"},{"n":"國立臺北教育大學","p":"P","t":"一","q5":[1630,6,1538,62],"q4":[1607,16,1522,51],"lv":"98.4>96.2,89.5>95.8,94.6>94.8,82.6>100"},{"n":"國立臺中教育大學","p":"P","t":"一","q5":[1357,0,1278,49],"q4":[1357,0,1312,41],"lv":"97.6>97.6,88>96.3,92.3>95.2,100>93.8"},{"n":"國立澎湖科技大學","p":"P","t":"技","q5":[738,0,458,0],"q4":[741,0,485,2],"lv":"62.3>62.6,82.6>77.1,75>79.2,->-"},{"n":"國立勤益科技大學","p":"P","t":"技","q5":[3218,0,3007,257],"q4":[3119,2,2885,150],"lv":"100>100,98.7>100,79.1>81.5,100>100"},{"n":"國立體育大學","p":"P","t":"一","q5":[637,0,632,15],"q4":[637,1,623,9],"lv":"99.5>98.9,100>95.6,98.8>98.8,100>100"},{"n":"國立臺北護理健康大學","p":"P","t":"技","q5":[1545,1,1513,76],"q4":[1518,5,1399,42],"lv":"100>100,100>100,93.1>97.2,100>100"},{"n":"國立高雄餐旅大學","p":"P","t":"技","q5":[932,0,867,192],"q4":[1048,0,894,121],"lv":"98.5>96.6,81.5>75,5>50,100>100"},{"n":"國立金門大學","p":"P","t":"一","q5":[1081,2,841,71],"q4":[1065,2,851,45],"lv":"80.8>81.9,96.3>100,88.6>100,66.7>75"},{"n":"國立臺灣體育運動大學","p":"P","t":"一","q5":[779,0,771,23],"q4":[779,0,732,15],"lv":"99.3>96.2,99>93.7,95.3>93,100>100"},{"n":"國立臺中科技大學","p":"P","t":"技","q5":[4766,0,4140,163],"q4":[4771,0,4356,131],"lv":"99.6>100,89.7>97.5,87.7>100,100>100"},{"n":"國立臺北商業大學","p":"P","t":"技","q5":[1712,1,1480,76],"q4":[1812,4,1643,66],"lv":"98.6>98.8,98.1>100,100>100,100>100"},{"n":"國立屏東大學","p":"P","t":"一","q5":[2271,2,2075,30],"q4":[2266,3,2074,30],"lv":"97.1>96.4,79.3>84.4,93.9>94.5,100>100"},{"n":"國立高雄科技大學","p":"P","t":"技","q5":[7369,1,6797,152],"q4":[7274,6,6715,112],"lv":"99.5>99.4,89.4>96.9,85>82.3,99.1>92.4"},{"n":"國立臺灣戲曲學院","p":"P","t":"技","q5":[144,0,95,2],"q4":[144,0,110,1],"lv":"66.4>76.6,->-,->-,->-"},{"n":"國立臺南護理專科學校","p":"P","t":"技","q5":[420,0,403,0],"q4":[420,0,410,0],"lv":"->-,->-,->-,->-"},{"n":"國立臺東專科學校","p":"P","t":"技","q5":[575,0,204,0],"q4":[572,2,181,0],"lv":"->-,->-,->-,->-"},{"n":"東海大學","p":"V","t":"一","q5":[4001,3,3763,313],"q4":[4001,6,3778,245],"lv":"98.9>98.4,80.4>83.6,82.9>90.2,83>74.4"},{"n":"輔仁大學","p":"V","t":"一","q5":[6551,5,6342,228],"q4":[6510,3,6229,203],"lv":"100>100,83.2>80.9,91>87.9,100>97.4"},{"n":"東吳大學","p":"V","t":"一","q5":[3661,0,3526,92],"q4":[3661,2,3439,44],"lv":"99.7>98.6,95.5>92.8,75.4>65.6,100>94.1"},{"n":"中原大學","p":"V","t":"一","q5":[4215,1,4139,305],"q4":[4215,0,4156,199],"lv":"100>100,93.2>95.2,82.4>85.6,90.8>88.3"},{"n":"淡江大學","p":"V","t":"一","q5":[5272,2,5103,420],"q4":[5302,1,5094,363],"lv":"100>100,80.8>80.2,68.4>73.6,94.9>89.7"},{"n":"中國文化大學","p":"V","t":"一","q5":[4212,0,3528,487],"q4":[4207,0,3547,468],"lv":"92>90.5,70.9>79.2,71.8>68.2,95.9>97"},{"n":"逢甲大學","p":"V","t":"一","q5":[5542,0,5455,294],"q4":[5518,0,5444,214],"lv":"100>100,94>97,89.2>88.6,100>100"},{"n":"靜宜大學","p":"V","t":"一","q5":[2708,2,2596,333],"q4":[2604,1,2530,288],"lv":"99.8>100,75.3>79.9,91>95.8,91.7>83.3"},{"n":"長庚大學","p":"V","t":"一","q5":[1920,0,1800,198],"q4":[1920,1,1795,150],"lv":"100>100,82.4>84.8,100>82,87.1>85.7"},{"n":"元智大學","p":"V","t":"一","q5":[2321,1,2254,431],"q4":[2322,2,2244,286],"lv":"100>100,92.9>89.5,76.2>66.8,72.6>82.5"},{"n":"中華大學","p":"V","t":"一","q5":[0,0,0,0],"q4":[1187,0,758,559],"lv":"->80.1,->54.5,->86.1,->58.8"},{"n":"大葉大學","p":"V","t":"一","q5":[964,0,676,401],"q4":[1162,0,754,253],"lv":"86>78.9,59.8>51.5,82.6>64.5,92.6>75.8"},{"n":"華梵大學","p":"V","t":"一","q5":[541,0,398,46],"q4":[449,0,334,19],"lv":"72.8>71.8,86>87.2,72>72,100>100"},{"n":"義守大學","p":"V","t":"一","q5":[2457,53,2210,443],"q4":[2598,57,2169,286],"lv":"100>92.3,54.3>74.2,69.8>51.6,88>92.6"},{"n":"世新大學","p":"V","t":"一","q5":[2677,4,2606,106],"q4":[2656,2,2592,94],"lv":"99.6>99.6,86.5>86.5,77.1>80.6,100>100"},{"n":"銘傳大學","p":"V","t":"一","q5":[4150,0,4007,826],"q4":[4063,0,3844,638],"lv":"100>97.7,80.5>83.8,74.6>80.2,94.4>93.8"},{"n":"實踐大學","p":"V","t":"一","q5":[2597,0,2358,335],"q4":[2769,0,2313,298],"lv":"94.2>87.9,69.7>70.2,68.5>68.5,100>100"},{"n":"朝陽科技大學","p":"V","t":"技","q5":[3184,0,3016,425],"q4":[2933,0,2692,196],"lv":"99.1>97.8,84.2>79.9,70.5>68,100>83.3"},{"n":"高雄醫學大學","p":"V","t":"一","q5":[1775,0,1657,61],"q4":[1797,0,1615,64],"lv":"95.6>96,86.3>76.8,89>64.4,95.2>91.4"},{"n":"南華大學","p":"V","t":"一","q5":[1435,0,1298,78],"q4":[1460,0,1336,44],"lv":"90.6>90.4,92.4>94.3,88.2>92,100>100"},{"n":"真理大學","p":"V","t":"一","q5":[327,0,275,248],"q4":[525,0,262,123],"lv":"92.5>59,82.7>69.9,75>0,->-"},{"n":"大同大學","p":"V","t":"一","q5":[962,0,882,46],"q4":[962,0,895,33],"lv":"97.4>96.7,76.7>83.1,40.7>66.7,100>89.5"},{"n":"南臺科技大學","p":"V","t":"技","q5":[4340,0,3327,214],"q4":[4074,0,3150,297],"lv":"90>88.8,60.4>84.2,61>72.3,68.8>70"},{"n":"崑山科技大學","p":"V","t":"技","q5":[2021,0,1365,736],"q4":[1847,0,1186,751],"lv":"79.6>78.9,81.8>82.6,78.8>78.1,100>100"},{"n":"嘉南藥理大學","p":"V","t":"技","q5":[2700,0,1854,314],"q4":[2510,0,1568,313],"lv":"79.1>74.7,42.6>77.1,81>62.9,->-"},{"n":"樹德科技大學","p":"V","t":"技","q5":[2435,0,1296,307],"q4":[2526,0,1456,394],"lv":"61.2>59.1,64.7>54,52.1>66.2,83.3>100"},{"n":"慈濟大學","p":"V","t":"一","q5":[1580,1,1071,144],"q4":[1554,1,1071,115],"lv":"73.6>74.3,72.5>70.6,88.9>66.7,41.4>88.5"},{"n":"臺北醫學大學","p":"V","t":"一","q5":[1462,0,1395,211],"q4":[1423,0,1333,192],"lv":"97.3>96.8,91.4>84.2,92.9>100,100>99.3"},{"n":"中山醫學大學","p":"V","t":"一","q5":[1916,1,1782,45],"q4":[1916,0,1802,27],"lv":"96.6>95.8,75.8>87.2,79.7>79.7,100>100"},{"n":"龍華科技大學","p":"V","t":"技","q5":[2409,0,2218,979],"q4":[2380,0,2136,867],"lv":"100>100,97.8>100,100>100,100>100"},{"n":"輔英科技大學","p":"V","t":"技","q5":[2618,0,1797,58],"q4":[2737,0,1928,142],"lv":"52.7>66.2,85.3>82,97.1>50,->-"},{"n":"明新科技大學","p":"V","t":"技","q5":[2475,0,1914,490],"q4":[2427,0,1776,225],"lv":"87.7>85.8,75.6>57.4,92.3>88.4,100>25"},{"n":"長榮大學","p":"V","t":"一","q5":[1156,0,927,32],"q4":[1267,0,957,22],"lv":"87.1>80.9,49.6>45.4,74.5>81.8,80>100"},{"n":"弘光科技大學","p":"V","t":"技","q5":[3325,0,2990,481],"q4":[3343,0,2835,411],"lv":"96.9>91.2,79.2>79,83.1>89.4,100>100"},{"n":"中國醫藥大學","p":"V","t":"一","q5":[1720,1,1604,183],"q4":[1720,2,1569,141],"lv":"97.1>97.1,84.5>73.2,70.5>50,92.4>97"},{"n":"健行科技大學","p":"V","t":"技","q5":[2610,0,2142,340],"q4":[2724,0,2069,28],"lv":"89.4>77.4,53.5>61.1,93.3>88,->-"},{"n":"正修科技大學","p":"V","t":"技","q5":[4885,0,3959,702],"q4":[4652,3,3489,479],"lv":"92.2>81.2,88>86.7,91.3>97.5,100>100"},{"n":"萬能科技大學","p":"V","t":"技","q5":[2550,0,1851,696],"q4":[2427,3,1730,517],"lv":"78.1>76.5,82.4>79.7,64.4>62.7,->-"},{"n":"玄奘大學","p":"V","t":"一","q5":[496,0,415,241],"q4":[456,0,352,137],"lv":"85.1>75.1,96.5>88.5,92.4>96.3,100>100"},{"n":"建國科技大學","p":"V","t":"技","q5":[991,0,601,156],"q4":[1017,0,649,339],"lv":"72.7>77.6,42.6>56.1,->-,->-"},{"n":"明志科技大學","p":"V","t":"技","q5":[1089,6,1135,132],"q4":[1004,4,1012,110],"lv":"100>100,97.8>95.7,27.3>54.5,82.4>89.3"},{"n":"台鋼科技大學","p":"V","t":"技","q5":[575,0,234,338],"q4":[629,0,261,266],"lv":"68.2>61,37.5>43.5,39.3>31.4,->-"},{"n":"大仁科技大學","p":"V","t":"技","q5":[1937,0,1364,175],"q4":[1825,0,1356,38],"lv":"77.8>66.3,72.7>71.7,89.2>79.4,->-"},{"n":"聖約翰科技大學","p":"V","t":"技","q5":[244,1,153,153],"q4":[181,1,107,76],"lv":"70.5>64.5,->-,90>100,->-"},{"n":"嶺東科技大學","p":"V","t":"技","q5":[2830,0,2399,214],"q4":[2714,0,2271,105],"lv":"89.8>83.4,85.9>90.3,86.8>97.8,->-"},{"n":"中國科技大學","p":"V","t":"技","q5":[1689,0,1102,237],"q4":[1694,0,1108,351],"lv":"81.1>84.8,49.5>55.6,48.9>31,->-"},{"n":"中臺科技大學","p":"V","t":"技","q5":[2216,0,1712,350],"q4":[2256,0,1808,115],"lv":"87.5>80.5,91.8>95.9,85.5>97.3,100>100"},{"n":"亞洲大學","p":"V","t":"一","q5":[2891,0,2711,167],"q4":[2909,2,2700,137],"lv":"98.8>99.3,75.6>72.7,67.2>57.9,100>87.8"},{"n":"開南大學","p":"V","t":"一","q5":[1452,0,999,65],"q4":[1506,0,1003,196],"lv":"62.1>65.6,84.9>83.7,85.5>84.1,->-"},{"n":"佛光大學","p":"V","t":"一","q5":[916,1,843,38],"q4":[828,0,672,7],"lv":"95.7>76,82.1>87,97.3>100,100>100"},{"n":"台南應用科技大學","p":"V","t":"技","q5":[2374,0,1848,101],"q4":[2603,0,1827,97],"lv":"83.2>73.7,67.7>68.8,58.5>67.9,->-"},{"n":"中信科技大學","p":"V","t":"技","q5":[903,0,691,171],"q4":[762,0,629,92],"lv":"75.7>77.8,98.4>92,66.7>100,->-"},{"n":"元培醫事科技大學","p":"V","t":"技","q5":[1156,0,700,676],"q4":[1233,0,620,484],"lv":"79.5>76.3,51.9>63.8,52.9>64.7,0>0"},{"n":"景文科技大學","p":"V","t":"技","q5":[1179,0,875,370],"q4":[1194,0,773,250],"lv":"86>76.1,->-,70.3>83.8,->-"},{"n":"中華醫事科技大學","p":"V","t":"技","q5":[2447,0,1698,183],"q4":[2428,0,1673,156],"lv":"77.6>73.4,67.3>57.9,93.3>60,->-"},{"n":"東南科技大學","p":"V","t":"技","q5":[816,0,598,565],"q4":[765,2,565,558],"lv":"86.5>86.7,70.1>95.1,69.4>66.7,->-"},{"n":"德明財經科技大學","p":"V","t":"技","q5":[1131,0,849,148],"q4":[1031,0,761,0],"lv":"81.7>75.1,65>50,86.4>86.4,->-"},{"n":"南開科技大學","p":"V","t":"技","q5":[748,1,483,194],"q4":[738,0,462,183],"lv":"81.8>78.8,56>56.9,76.7>83.3,->-"},{"n":"中華科技大學","p":"V","t":"技","q5":[1139,0,744,252],"q4":[1127,0,677,195],"lv":"66.1>66.9,92>81,86>69.8,->-"},{"n":"僑光科技大學","p":"V","t":"技","q5":[2188,1,1994,146],"q4":[2256,1,1730,84],"lv":"93.8>82.2,88.4>100,80>71.4,->-"},{"n":"育達科技大學","p":"V","t":"技","q5":[787,0,532,179],"q4":[1204,3,851,272],"lv":"86.9>87.3,93.5>56.8,100>63.2,->-"},{"n":"美和科技大學","p":"V","t":"技","q5":[1669,0,1172,276],"q4":[1665,0,1195,0],"lv":"79.3>49.8,94>95.1,97.5>98.1,->-"},{"n":"吳鳳科技大學","p":"V","t":"技","q5":[1519,0,849,61],"q4":[1477,0,888,255],"lv":"44.1>61.1,100>93.1,78.6>100,->-"},{"n":"修平科技大學","p":"V","t":"技","q5":[0,0,0,0],"q4":[1129,0,659,217],"lv":"->73.2,->81.5,->72,->-"},{"n":"長庚科技大學","p":"V","t":"技","q5":[2178,1,2126,25],"q4":[2173,1,2157,14],"lv":"98.9>100,92.1>100,100>100,->-"},{"n":"臺北城市科技大學","p":"V","t":"技","q5":[2777,0,1946,327],"q4":[2789,0,1852,97],"lv":"77.4>69.8,97.9>78.3,->-,->-"},{"n":"敏實科技大學","p":"V","t":"技","q5":[324,0,161,218],"q4":[310,0,167,479],"lv":"77.6>84.1,->-,->-,->-"},{"n":"醒吾科技大學","p":"V","t":"技","q5":[1552,1,953,446],"q4":[1771,1,1048,413],"lv":"74.2>69.8,61.9>68.4,61.7>68.8,->-"},{"n":"文藻外語大學","p":"V","t":"技","q5":[1733,0,1521,180],"q4":[1619,0,1353,129],"lv":"85.9>78.8,81>74.1,63.2>89.5,->-"},{"n":"致理科技大學","p":"V","t":"技","q5":[2564,0,2537,171],"q4":[2439,0,2429,152],"lv":"100>100,100>100,100>96,->-"},{"n":"康寧大學","p":"V","t":"一","q5":[859,0,680,33],"q4":[879,0,696,2],"lv":"98.2>77.3,->-,->-,->-"},{"n":"宏國德霖科技大學","p":"V","t":"技","q5":[1383,0,933,295],"q4":[1384,0,861,417],"lv":"71>76,100>90.3,90>-,->-"},{"n":"崇右影藝科技大學","p":"V","t":"技","q5":[384,0,368,39],"q4":[301,0,288,47],"lv":"96.2>96.3,->-,->-,->-"},{"n":"台北海洋科技大學","p":"V","t":"技","q5":[1309,1,891,89],"q4":[1389,0,919,47],"lv":"74>68.3,81.8>73.5,63.3>-,->-"},{"n":"亞東科技大學","p":"V","t":"技","q5":[1044,0,1016,201],"q4":[1016,0,968,174],"lv":"97.4>95.5,100>92.9,->-,->-"},{"n":"馬偕醫學大學","p":"V","t":"一","q5":[384,0,363,5],"q4":[384,0,365,2],"lv":"97.2>96.1,84.8>84.4,100>100,100>100"},{"n":"中信金融管理學院","p":"V","t":"一","q5":[318,0,300,2],"q4":[302,0,302,13],"lv":"91>100,100>100,100>100,100>100"},{"n":"南亞技術學院","p":"V","t":"技","q5":[620,0,467,234],"q4":[881,0,445,0],"lv":"74.1>55.7,->-,->-,->-"},{"n":"黎明技術學院","p":"V","t":"技","q5":[1762,1,1013,740],"q4":[1629,0,980,605],"lv":"73.1>73.4,73.3>86.7,->-,->-"},{"n":"德育護理健康學院","p":"V","t":"技","q5":[1048,0,587,144],"q4":[1093,0,650,275],"lv":"60.4>77.3,100>83.3,92.3>86.7,->-"},{"n":"法鼓文理學院","p":"V","t":"一","q5":[121,8,110,11],"q4":[119,7,105,11],"lv":"100>100,100>96.7,100>82.6,50>100"},{"n":"馬偕醫護管理專科學校","p":"V","t":"技","q5":[866,0,776,0],"q4":[866,0,797,2],"lv":"->-,->-,->-,->-"},{"n":"仁德醫護管理專科學校","p":"V","t":"技","q5":[1404,1,988,32],"q4":[1497,0,966,2],"lv":"->-,->-,->-,->-"},{"n":"樹人醫護管理專科學校","p":"V","t":"技","q5":[1702,0,1582,0],"q4":[1702,0,1517,0],"lv":"->-,->-,->-,->-"},{"n":"慈惠醫護管理專科學校","p":"V","t":"技","q5":[380,0,247,0],"q4":[386,0,233,1],"lv":"->-,->-,->-,->-"},{"n":"耕莘健康管理專科學校","p":"V","t":"技","q5":[932,0,732,2],"q4":[932,0,702,2],"lv":"->-,->-,->-,->-"},{"n":"敏惠醫護管理專科學校","p":"V","t":"技","q5":[808,0,535,1],"q4":[820,0,438,1],"lv":"->-,->-,->-,->-"},{"n":"育英醫護管理專科學校","p":"V","t":"技","q5":[310,0,208,0],"q4":[365,0,184,0],"lv":"->-,->-,->-,->-"},{"n":"聖母醫護管理專科學校","p":"V","t":"技","q5":[403,0,285,26],"q4":[428,0,295,17],"lv":"->-,->-,->-,->-"},{"n":"新生醫護管理專科學校","p":"V","t":"技","q5":[1273,0,1085,0],"q4":[1273,0,1024,3],"lv":"->-,->-,->-,->-"},{"n":"崇仁醫護管理專科學校","p":"V","t":"技","q5":[700,0,484,0],"q4":[700,0,488,0],"lv":"->-,->-,->-,->-"},{"n":"中華浸信會基督教台灣浸會神學院","p":"V","t":"宗","q5":[33,0,25,1],"q4":[33,0,22,1],"lv":"->-,73.7>63.2,80>73.3,->-"},{"n":"臺北基督學院","p":"V","t":"宗","q5":[69,0,63,0],"q4":[23,0,20,0],"lv":"88.9>87,100>-,->-,->-"},{"n":"台灣神學研究學院","p":"V","t":"宗","q5":[44,0,21,0],"q4":[44,1,31,2],"lv":"->-,48.7>70,40>100,->-"},{"n":"一貫道崇德學院","p":"V","t":"宗","q5":[13,0,13,2],"q4":[13,0,13,1],"lv":"->-,100>100,->-,->-"},{"n":"台灣基督長老教會南神神學院","p":"V","t":"宗","q5":[23,0,15,0],"q4":[23,0,22,0],"lv":"->-,65.2>95.7,->-,->-"},{"n":"中華福音神學研究學院","p":"V","t":"宗","q5":[27,2,18,0],"q4":[30,1,19,0],"lv":"->-,72>65.5,->-,->-"},{"n":"唯心聖教學院","p":"V","t":"宗","q5":[30,0,30,0],"q4":[30,0,30,0],"lv":"->-,100>100,->-,->-"},{"n":"福智佛教學院","p":"V","t":"宗","q5":[25,1,24,0],"q4":[15,0,15,0],"lv":"->-,100>100,->-,->-"},{"n":"臺北市立大學","p":"P","t":"一","q5":[2123,2,2068,99],"q4":[2063,0,1988,41],"lv":"98.7>96.8,94.4>95.2,97.4>97.8,100>83.3"}];
+const PEER=['東海大學','輔仁大學','東吳大學','中原大學','淡江大學','中國文化大學','逢甲大學','靜宜大學','銘傳大學','實踐大學','世新大學','亞洲大學','元智大學','義守大學','大葉大學'];
+const TY={'一':'一般大學','技':'技專校院','宗':'宗教研修學院'};
+U.forEach(u=>{
+  const R=q=>q[0]-q[1]+q[3]>0?Math.min(100,(q[2]+q[3])/(q[0]-q[1]+q[3])*100):null;
+  u.r5=R(u.q5);u.r4=R(u.q4);u.ok=u.r5!=null&&u.r4!=null;u.d=u.ok?u.r5-u.r4:null;u.st=u.ok?cls1(u.d):'other';
+  u.reg5=u.q5[2]+u.q5[3];u.reg4=u.q4[2]+u.q4[3];u.me=u.n==='東海大學';
+});
+function uni(){
+  const grp=[['','公立與私立合計'],['P','公立（國立與市立）'],['V','私立']];
+  $('pubpriv').innerHTML=grp.map(([k,nm])=>{
+    const g=U.filter(u=>u.ok&&(!k||u.p===k)&&(!S.uty||u.t===S.uty)&&(!S.peer||PEER.includes(u.n)));
+    if(!g.length)return '<button type="button" class="pp other" data-p="'+k+'" aria-pressed="'+(S.upub===k)+'"><span class="t">'+nm+'</span><small>此範圍沒有學校</small></button>';
+    const s=y=>g.reduce((a,u)=>a.map((v,i)=>v+u['q'+y][i]),[0,0,0,0]),a=s(5),b=s(4),R=q=>(q[2]+q[3])/(q[0]-q[1]+q[3])*100,d=R(a)-R(b),c=cls1(d);
+    const up=g.filter(u=>u.st==='up').length,dn=g.filter(u=>u.st==='down').length;
+    return '<button type="button" class="pp '+c+'" data-p="'+k+'" aria-pressed="'+(S.upub===k)+'"><span class="t">'+nm+'　'+g.length+' 校</span>'+
+      '<span><span class="r">'+f(R(a))+'%</span> <span class="chip '+c+'">'+arrow(c)+sg(d)+'</span></span>'+bell(R(b),R(a),c)+
+      '<small>▲ 進步 '+up+' 校　▼ 退步 '+dn+' 校　持平 '+(g.length-up-dn)+' 校</small>'+
+      '<small>註冊 '+(a[2]+a[3]).toLocaleString()+' 人（'+sg(a[2]+a[3]-b[2]-b[3])+'）　本地生 '+sg(a[2]-b[2])+'　境外生 '+sg(a[3]-b[3])+'</small>'+
+      '<small>缺額 '+(a[0]-a[1]-a[2]).toLocaleString()+'（'+sg(a[0]-a[1]-a[2]-(b[0]-b[1]-b[2]))+'）</small></button>';
+  }).join('');
+  const q=S.uq.trim();
+  let r=U.filter(u=>(!q||u.n.includes(q))&&(!S.upub||u.p===S.upub)&&(!S.uty||u.t===S.uty)&&(!S.peer||PEER.includes(u.n)));
+  const rank=(k)=>{const m=new Map();r.filter(u=>u[k]!=null).sort((a,b)=>b[k]-a[k]).forEach((u,i,a)=>m.set(u.n,i&&a[i-1][k]===u[k]?m.get(a[i-1].n):i+1));return m};
+  const k5=rank('r5'),k4=rank('r4'),ok=r.filter(u=>u.ok);
+  const med=k=>{const v=ok.map(u=>u[k]).sort((a,b)=>a-b);return v.length?(v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2):null};
+  const up=ok.filter(u=>u.st==='up').length,dn=ok.filter(u=>u.st==='down').length,me=r.find(u=>u.me);
+  let h='目前範圍 '+r.length+' 校：<span class="chip up">▲ 進步 '+up+'</span> <span class="chip down">▼ 退步 '+dn+'</span> 持平 '+(ok.length-up-dn)+
+    (ok.length?'。註冊率中位數 '+f(med('r5'))+'%（114 為 '+f(med('r4'))+'%）。':'。');
+  if(me)h+='<br><b>東海大學</b> '+f(me.r5)+'%，排第 <b>'+k5.get(me.n)+'</b> 名（114 為第 '+k4.get(me.n)+' 名），增減 '+sg(me.d)+' 個百分點，'+
+    (me.d>med('d')?'優於':'低於')+'範圍內中位數的 '+sg(med('d'))+'。';
+  $('upos').innerHTML=h;
+  const by=(g,dir)=>(a,b)=>{const x=g(a),y=g(b);return x==null?(y==null?0:1):y==null?-1:(x-y)*dir};
+  r.sort(S.usort==='up'?by(u=>u.d,-1):S.usort==='down'?by(u=>u.d,1):S.usort==='reg'?by(u=>u.r5==null?null:u.reg5-u.reg4,-1):S.usort==='e'?by(u=>u.r5==null?null:u.q5[3]-u.q4[3],-1):by(u=>u.r5,-1));
+  const yr=(y,q,rt)=>'<tr><td>'+y+'</td><td>'+q[0]+'</td><td>'+q[1]+'</td><td>'+q[2]+'</td><td>'+q[3]+'</td><td>'+(rt==null?'—':f(rt)+'%')+'</td><td>'+(q[0]-q[1]-q[2])+'</td></tr>';
+  const LN=['學士班（日間）','碩士班','碩士在職專班','博士班'];
+  $('ulist').innerHTML=r.length?r.map(u=>{
+    const lv=u.lv.split(',').map((s,i)=>{const [a,b]=s.split('>');if(a==='-'&&b==='-')return '';const d=a!=='-'&&b!=='-'?a-b:null,k=d==null?'other':cls1(d);
+      return '<tr><td>'+LN[i]+'</td><td>'+(a==='-'?'—':a+'%')+'</td><td>'+(b==='-'?'—':b+'%')+'</td><td>'+(d==null?'—':'<span class="chip '+k+'">'+arrow(k)+sg(d)+'</span>')+'</td></tr>'}).join('');
+    const right=u.ok?'<b>'+f(u.r5)+'%</b><span class="chip '+u.st+'">'+arrow(u.st)+sg(u.d)+'</span>':'<span class="chip other">'+(u.r5==null?'115 無資料':'114 無資料')+'</span>';
+    return '<details class="u '+u.st+(u.me?' me':'')+'"><summary><span class="nm"><span class="rk">'+(k5.get(u.n)||'—')+'</span>'+u.n+(u.me?' <span class="pill mine">本校</span>':'')+
+      '<small>'+(u.p==='P'?'公立':'私立')+'・'+TY[u.t]+(u.r5!=null?'　註冊 '+u.reg5.toLocaleString()+' 人（'+sg(u.reg5-u.reg4)+'），境外 '+u.q5[3]+'（'+sg(u.q5[3]-u.q4[3])+'）':'')+'</small></span>'+
+      bell(u.r4,u.r5,u.st)+'<span class="x">'+right+'</span></summary><div class="more">'+
+      '<table><thead><tr><th>學年度</th><th>核定名額</th><th>保留入學</th><th>本地生註冊</th><th>境外新生</th><th>註冊率</th><th>缺額</th></tr></thead><tbody>'+
+      (u.r5!=null?yr(115,u.q5,u.r5):'<tr><td>115</td><td colspan="6">平臺無此校 115 學年度資料</td></tr>')+yr(114,u.q4,u.r4)+'</tbody></table>'+
+      (lv?'<table style="margin-top:10px"><thead><tr><th>主要學制</th><th>115 註冊率</th><th>114 註冊率</th><th>增減</th></tr></thead><tbody>'+lv+'</tbody></table>':'')+'</div></details>';
+  }).join(''):'<p class="empty">沒有符合條件的學校，請放寬篩選條件。</p>';
+}
+
+const TABS=[['','全部'],['up','▲ 進步'],['down','▼ 退步'],['flat','持平'],['other','新設、停招或僅境外生']];
+function controls(){
+  $('tabs').innerHTML=TABS.map(([v,t])=>'<button type="button" data-s="'+v+'" aria-pressed="'+(S.status===v)+'">'+t+'</button>').join('');
+  $('college').innerHTML='<option value="">全部學院</option>'+CO.map(c=>'<option>'+c+'</option>').join('');
+  $('level').innerHTML='<option value="">全部學制</option>'+LV.map(l=>'<option value="'+l+'">'+l+'</option>').join('');
+  $('q').value=S.q;$('college').value=S.college;$('level').value=S.level;$('sort').value=S.sort;
+}
+
+function row(u){
+  const yr=(y)=>u['a'+y]==null?'<tr><td>'+(y===5?115:114)+'</td><td colspan="6">平臺無此班別資料</td></tr>':
+    '<tr><td>'+(y===5?115:114)+'</td><td>'+u['a'+y]+'</td><td>'+u['b'+y]+'</td><td>'+u['c'+y]+'</td><td>'+u['e'+y]+'</td><td>'+f(u['r'+y])+'%</td><td>'+u['v'+y]+'</td></tr>';
+  const right=u.cmp?'<b>'+f(u.r5)+'%</b><span class="chip '+u.st+'">'+arrow(u.st)+sg(u.d)+'</span>':
+    (u.has5&&u.a5>0?'<b>'+f(u.r5)+'%</b>':'')+'<span class="chip other">'+u.tag+'</span>';
+  const zero=u.a5===0||(!u.has5&&u.a4===0);
+  return '<details class="u '+u.st+'"><summary><span class="nm">'+u.n+' <span class="pill">'+SH[u.lv]+'</span><small>'+u.co+
+    (u.has5?'　115 本地生 '+u.c5+'/'+u.a5+(u.e5?'，境外 '+u.e5:''):'')+'</small></span>'+
+    bell(u.has4&&u.a4>0?u.r4:null,u.has5&&u.a5>0?u.r5:null,u.st)+'<span class="x">'+right+'</span></summary>'+
+    '<div class="more"><table><thead><tr><th>學年度</th><th>核定名額</th><th>保留入學</th><th>本地生註冊</th><th>境外新生</th><th>註冊率</th><th>缺額</th></tr></thead><tbody>'+yr(5)+yr(4)+'</tbody></table>'+
+    (u.note?'<p class="note">'+u.note+'</p>':'')+(zero?'':'')+'</div></details>';
+}
+function list(){
+  const q=S.q.trim();
+  let r=D.filter(u=>(!q||u.n.includes(q))&&(!S.college||u.co===S.college)&&(!S.level||u.lv===S.level)&&(!S.status||u.st===S.status));
+  const dv=u=>u.cmp?u.d:null,by=(g,dir)=>(a,b)=>{const x=g(a),y=g(b);return x==null?(y==null?0:1):y==null?-1:(x-y)*dir};
+  if(S.sort==='down')r.sort(by(dv,1));
+  else if(S.sort==='up')r.sort(by(dv,-1));
+  else if(S.sort==='low')r.sort(by(u=>u.has5&&u.a5>0?u.r5:null,1));
+  else if(S.sort==='vac')r.sort(by(u=>u.v5,-1));
+  $('list').innerHTML=r.length?r.map(row).join(''):'<p class="empty">沒有符合條件的單位，請放寬篩選條件。</p>';
+  $('count').textContent='顯示 '+r.length+' / '+D.length+' 個班別。點選任一列可看兩年的原始數字。';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.status));
+}
+
+const VIEWS=['overview','schools','colleges'];
+function route(){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'overview';
+  document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==v);
+  document.querySelectorAll('nav.views a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  window.scrollTo(0,0);
+}
+function start(saved){
+  if(saved&&typeof saved==='object')for(const k in S)if(typeof saved[k]===typeof S[k])S[k]=saved[k];
+  kpis();levels();ranks();colleges();controls();list();
+  $('uq').value=S.uq;$('uty').value=S.uty;$('usort').value=S.usort;$('peer').checked=S.peer;uni();
+  $('uq').oninput=e=>{S.uq=e.target.value;uni()};$('pubpriv').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;S.upub=b.dataset.p;uni()};$('uty').onchange=e=>{S.uty=e.target.value;uni()};$('usort').onchange=e=>{S.usort=e.target.value;uni()};$('peer').onchange=e=>{S.peer=e.target.checked;uni()};
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.metric=b.dataset.m;ranks()});
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.coSort=b.dataset.k;colleges()});
+  $('small').onchange=e=>{S.small=e.target.checked;ranks()};
+  $('colleges').onclick=e=>{const b=e.target.closest('.go');if(!b)return;S.college=b.dataset.co;$('college').value=S.college;list();location.hash='overview';setTimeout(()=>$('detail').scrollIntoView(),120)};
+  $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.status=b.dataset.s;list()};
+  $('q').oninput=e=>{S.q=e.target.value;list()};
+  $('college').onchange=e=>{S.college=e.target.value;list()};
+  $('level').onchange=e=>{S.level=e.target.value;list()};
+  $('sort').onchange=e=>{S.sort=e.target.value;list()};
+  route();addEventListener('hashchange',route);
+  window.claude?.hot?.snapshot(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
