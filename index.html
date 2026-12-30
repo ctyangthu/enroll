@@ -72,6 +72,7 @@ nav.views a[aria-current]{color:var(--accent);border-bottom-color:var(--accent);
 .rank .d{grid-column:2/4;font-size:12.5px;color:var(--mute)}
 .rank .m{grid-column:2/4;height:5px;border-radius:3px;background:var(--cb)}
 .rank .m i{display:block;height:100%;border-radius:3px;background:var(--c)}
+.rank .d b{color:var(--ink);font-weight:700}
 .rank .none{color:var(--mute);padding:8px 0}
 </style>
 <section data-v="overview">
@@ -264,10 +265,11 @@ function sum(rows,y){
 const TR={uu:['連兩年進步','up'],du:['止跌回升','up'],dd:['連兩年退步','down'],ud:['由升轉跌','down']};
 function trend(){
   $('trend').innerHTML=['uu','du','dd','ud'].map(k=>{
+    const B=x=>k==='ud'?'<b>'+x+'</b>':x;
     const r=D.filter(u=>u.tr===k&&(!S.small||!u.small)).sort((a,b)=>Math.abs(b.d2)-Math.abs(a.d2));
     return '<div class="rank '+TR[k][1]+'"><h3>'+(TR[k][1]==='up'?'▲ ':'▼ ')+TR[k][0]+'　'+r.length+' 個班別</h3><ol>'+(r.length?r.map((u,i)=>
       '<li><span class="no">'+(i+1)+'</span><span><b>'+u.n+'</b> <span class="pill">'+SH[u.lv]+'</span></span><span class="v" style="font-size:16px">'+sg(u.d2)+'</span>'+
-      '<span class="d">'+f(u.r3)+'% → '+f(u.r4)+'% → '+f(u.r5)+'%　本地生 '+u.c3+' → '+u.c4+' → '+u.c5+' 人</span></li>').join(''):'<li class="none">沒有符合的班別</li>')+'</ol></div>';
+      '<span class="d">'+B(f(u.r3)+'%')+' → '+f(u.r4)+'% → '+B(f(u.r5)+'%')+'　本地生 '+B(u.c3)+' → '+u.c4+' → '+B(u.c5)+' 人</span></li>').join(''):'<li class="none">沒有符合的班別</li>')+'</ol></div>';
   }).join('');
 }
 function kpis(){
